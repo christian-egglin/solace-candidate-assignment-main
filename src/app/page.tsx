@@ -208,7 +208,7 @@ export default function Home() {
                         </td>
                         <td>
                           {/* CODE CHANGE: added index and updated variable name to be more descriptive */}
-                          {advocate.specialties.map((specialty, index) => (
+                          {advocate.specialties.map((specialty: string, index: number) => (
                             // CODE CHANGE: adding required key for children in a list
                             <div key={index}>
                               <HighlightedText text={specialty} textToMatch={searchTerm} />
