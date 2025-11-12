@@ -1,4 +1,9 @@
-const HighlightedText = ({ text, textToMatch }: { text: string; textToMatch: string }) => {
+interface HighlightedTextProps {
+  text: string;
+  textToMatch: string
+}
+
+const HighlightedText = ({ text, textToMatch }: HighlightedTextProps) => {
   if (!textToMatch.trim()) {
     return <>{text}</>;
   }
