@@ -4,37 +4,63 @@ import { useEffect, useState } from "react";
 import { Advocate } from "@/types/advocates";
 
 export default function Home() {
+  const [isLoading, setIsLoading] = useState(true);
   const [advocates, setAdvocates] = useState<Advocate[]>([]);
   const [filteredAdvocates, setFilteredAdvocates] = useState<Advocate[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
 
   useEffect(() => {
     console.log("fetching advocates...");
-    fetch("/api/advocates").then((response) => {
-      response.json().then((jsonResponse) => {
+    const fetchAdvocates = async () => {
+      try {
+        const response = await fetch("/api/advocates");
+        const jsonResponse = await response.json();
         setAdvocates(jsonResponse.data);
         setFilteredAdvocates(jsonResponse.data);
-      });
-    });
+      } catch (error) {
+        console.error('ERROR: ', error);
+        setAdvocates([]);
+        setFilteredAdvocates([]);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    
+    fetchAdvocates();
   }, []);
 
+  useEffect(() => {
+    if (!searchTerm.trim()) {
+      setFilteredAdvocates(advocates);
+      return;
+    }
+
+    const debounceSearchTimeout = setTimeout(() => {
+      console.log("filtering advocates...");
+
+      const isCaseInsensitiveMatch = (property: string) => {
+        return property.toLowerCase().includes(searchTerm.toLowerCase());
+      }
+
+      const filteredAdvocates = advocates.filter((advocate: Advocate) => {
+        return (
+          isCaseInsensitiveMatch(advocate.firstName) ||
+          isCaseInsensitiveMatch(advocate.lastName) ||
+          isCaseInsensitiveMatch(advocate.city) ||
+          isCaseInsensitiveMatch(advocate.degree) ||
+          advocate.specialties.some((specialty: string) => isCaseInsensitiveMatch(specialty)) ||
+          advocate.yearsOfExperience.toString().includes(searchTerm)
+        );
+      });
+
+      setFilteredAdvocates(filteredAdvocates);
+    }, 300);
+
+    return () => clearTimeout(debounceSearchTimeout);
+  }, [searchTerm, advocates]);
+
   const onChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const searchTerm = e.target.value;
-    setSearchTerm(searchTerm);
-
-    console.log("filtering advocates...");
-    const filteredAdvocates = advocates.filter((advocate: Advocate) => {
-      return (
-        advocate.firstName.includes(searchTerm) ||
-        advocate.lastName.includes(searchTerm) ||
-        advocate.city.includes(searchTerm) ||
-        advocate.degree.includes(searchTerm) ||
-        advocate.specialties.some(specialty => specialty.includes(searchTerm)) ||
-        advocate.yearsOfExperience.toString().includes(searchTerm)
-      );
-    });
-
-    setFilteredAdvocates(filteredAdvocates);
+    setSearchTerm(e.target.value);
   };
 
   const onClick = () => {
@@ -42,6 +68,10 @@ export default function Home() {
     setFilteredAdvocates(advocates);
     setSearchTerm("");
   };
+
+  if (isLoading) {
+    return <div>Loading...</div>
+  }
 
   return (
     <main style={{ margin: "24px" }}>
