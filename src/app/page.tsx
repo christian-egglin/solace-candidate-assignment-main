@@ -191,8 +191,8 @@ export default function Home() {
                   // CODE CHANGE: adding use of advocate data type
                   filteredAdvocates.map((advocate: Advocate) => {
                     return (
-                      // CODE CHANGE: adding required key for children in a list
-                      <tr key={advocate.id}>
+                      // CODE CHANGE: adding required key for children in a list - added other temp key for seed data without an id
+                      <tr key={advocate.id || `${advocate.lastName}_${advocate.phoneNumber}`}>
                         <td>
                           {/* CODE CHANGE: adding usage of highlighted text component */}
                           <HighlightedText text={advocate.firstName} textToMatch={searchTerm} />
